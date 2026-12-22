@@ -1,0 +1,46 @@
+
+name: Build Discord Fade
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build arm64 iOS dylib
+        run: |
+          set -euxo pipefail
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          xcrun --sdk iphoneos clang \
+            -dynamiclib \
+            -arch arm64 \
+            -fobjc-arc \
+            -miphoneos-version-min=15.0 \
+            -isysroot "$SDK_PATH" \
+            -framework UIKit \
+            -framework Foundation \
+            -framework QuartzCore \
+            -install_name @rpath/Fade.dylib \
+            Fade.m \
+            -o Fade.dylib
+          file Fade.dylib
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscordFade-iOS-arm64
+          path: Fade.dylib
+          if-no-files-found: error
+          retention-days: 14
