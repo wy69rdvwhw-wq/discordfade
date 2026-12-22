@@ -1,0 +1,17 @@
+name: Test Mac Runner
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/runner-test.yml'
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - name: Check Mac runner
+        run: |
+          echo "MAC RUNNER IS WORKING"
+          uname -a
+          sw_vers
